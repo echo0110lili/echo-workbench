@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="echo">
+<meta name="theme-color" content="#a8e6cf">
+<meta name="mobile-web-app-capable" content="yes">
+<title>echo · 工作台</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="avatar.jpg">
+<link rel="apple-touch-icon" href="avatar.jpg">
+<style>
+/* ============ 薄荷曼波 + 米菲兔 主题 ============ */
+:root {
+  --mint-main: #a8e6cf;
+  --mint-light: #d4f1e4;
+  --mint-lighter: #eaf8f0;
+  --mint-deep: #7dcda8;
+  --mint-deeper: #5cb891;
+  --mint-foam: #f0faf5;
+  --accent-coral: #ffb5a7;
+  --accent-yellow: #ffe5a0;
+  --accent-pink: #ffc9d9;
+  --accent-sky: #b8e0f6;
+  --text-dark: #2d4a3e;
+  --text-mid: #5a7a6e;
+  --text-light: #8aa89e;
+  --card-bg: rgba(255,255,255,0.88);
+  --card-shadow: 0 2px 12px rgba(125,205,168,0.18);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  color: var(--text-dark);
+  background: var(--mint-light);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: contain;
+}
+
+/* 薄荷曼波渐变背景 + 米菲兔水印 */
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 20% 0%, var(--mint-light) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, var(--accent-sky) 0%, transparent 50%),
+    linear-gradient(135deg, var(--mint-foam) 0%, var(--mint-light) 50%, var(--mint-lighter) 100%);
+  background-attachment: fixed;
+  position: relative;
+}
+
+/* 米菲兔背景水印层 */
+.bunny-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%235cb891' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3C!-- 米菲兔简笔画 --%3E%3Cpath d='M55 30 Q50 15 53 8 Q56 5 60 8 Q63 15 60 30'/%3E%3Cpath d='M85 30 Q90 15 87 8 Q84 5 80 8 Q77 15 80 30'/%3E%3Cellipse cx='70' cy='75' rx='38' ry='35'/%3E%3Ccircle cx='58' cy='68' r='3' fill='%235cb891'/%3E%3Ccircle cx='82' cy='68' r='3' fill='%235cb891'/%3E%3Cpath d='M66 82 Q70 86 74 82'/%3E%3Cpath d='M50 95 Q35 100 30 115'/%3E%3Cpath d='M90 95 Q105 100 110 115'/%3E%3Cpath d='M55 110 Q70 118 85 110'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+/* ============ 布局 ============ */
+.app {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* 侧边栏 - 桌面端固定，移动端抽屉 */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 1px solid rgba(168,230,207,0.4);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0; top: 0;
+  height: 100vh;
+  z-index: 100;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+.sidebar-header {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid rgba(168,230,207,0.3);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-logo {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background-image: url('avatar.jpg');
+  background-size: cover;
+  background-position: center;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  border: 2px solid rgba(255,255,255,0.9);
+  box-shadow: 0 2px 6px rgba(125,205,168,0.25);
+}
+
+.sidebar-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-dark);
+  letter-spacing: 0.5px;
+}
+
+.sidebar-title small {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--text-light);
+  letter-spacing: 1px;
+}
+
+.nav-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 20px;
+  font-size: 14px;
+  color: var(--text-mid);
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+  font-weight: 500;
+  position: relative;
+}
+
+.nav-item:hover { background: rgba(168,230,207,0.15); }
+
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(168,230,207,0.35), transparent);
+  color: var(--mint-deeper);
+  border-left-color: var(--mint-deeper);
+  font-weight: 600;
+}
+
+.nav-icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--accent-coral);
+  color: #fff;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  padding: 12px 18px;
+  border-top: 1px solid rgba(168,230,207,0.3);
+  font-size: 11px;
+  color: var(--text-light);
+  text-align: center;
+}
+
+/* 主内容区 */
+.main {
+  flex: 1;
+  margin-left: 220px;
+  padding: 16px 20px 40px;
+  min-height: 100vh;
+  max-width: 900px;
+}
+
+/* 移动端顶部栏 */
+.mobile-header {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 12px 16px;
+  padding-top: calc(12px + var(--safe-top));
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid rgba(168,230,207,0.3);
+}
+
+.menu-btn {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: var(--mint-light);
+  border: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mobile-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+/* 遮罩层 */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  z-index: 99;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.overlay.show { display: block; opacity: 1; }
+
+/* ============ 页面通用组件 ============ */
+.page { display: none; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-header {
+  margin-bottom: 18px;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-subtitle {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--card-shadow);
+  margin-bottom: 14px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 按钮 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--mint-deep), var(--mint-deeper));
+  color: #fff;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(92,184,145,0.35); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--mint-deeper);
+  border: 1.5px solid var(--mint-deep);
+}
+.btn-outline:hover { background: var(--mint-light); }
+
+.btn-danger {
+  background: rgba(255,181,167,0.2);
+  color: #d9716b;
+  border: 1px solid rgba(255,181,167,0.4);
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+/* 输入框 */
+.input, .textarea, .select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid rgba(168,230,207,0.6);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: inherit;
+  background: rgba(255,255,255,0.7);
+  color: var(--text-dark);
+  transition: border 0.2s;
+}
+.input:focus, .textarea:focus, .select:focus {
+  outline: none;
+  border-color: var(--mint-deeper);
+}
+
+.textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+.label {
+  font-size: 12px;
+  color: var(--text-mid);
+  margin-bottom: 5px;
+  display: block;
+  font-weight: 500;
+}
+
+/* 进度条 */
+.progress-bar {
+  height: 8px;
+  background: var(--mint-light);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--mint-deep), var(--mint-deeper));
+  border-radius: 8px;
+  transition: width 0.4s ease;
+}
+
+/* 打卡项 */
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.6);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  transition: all 0.2s;
+  border: 1.5px solid transparent;
+}
+.checklist-item.done {
+  background: rgba(168,230,207,0.25);
+  border-color: var(--mint-deep);
+}
+.checklist-item.done .item-name { text-decoration: line-through; color: var(--text-light); }
+
+.checkbox {
+  width: 24px; height: 24px;
+  border-radius: 8px;
+  border: 2px solid var(--mint-deep);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  font-size: 14px;
+  color: transparent;
+}
+.checkbox.checked {
+  background: var(--mint-deeper);
+  border-color: var(--mint-deeper);
+  color: #fff;
+}
+
+.item-name { flex: 1; font-size: 14px; font-weight: 500; }
+
+/* 统计数字 */
+.stat-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-box {
+  flex: 1;
+  background: rgba(255,255,255,0.6);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  text-align: center;
+}
+.stat-num {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--mint-deeper);
+}
+.stat-label { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+/* 日历 */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 10px;
+}
+.cal-head {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-light);
+  padding: 6px 0;
+  font-weight: 600;
+}
+.cal-day {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 12px;
+  background: rgba(255,255,255,0.5);
+  color: var(--text-mid);
+  cursor: pointer;
+  position: relative;
+  min-height: 36px;
+  transition: all 0.15s;
+}
+.cal-day:hover { background: var(--mint-light); }
+.cal-day.empty { background: transparent; cursor: default; }
+.cal-day.today { background: var(--mint-deep); color: #fff; font-weight: 700; }
+.cal-day.has-data { background: rgba(168,230,207,0.4); font-weight: 600; }
+.cal-day .cal-val { font-size: 9px; color: var(--mint-deeper); font-weight: 700; }
+.cal-day.today .cal-val { color: #fff; }
+
+.cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.cal-month-label { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+.cal-nav-btn {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  border: none;
+  background: var(--mint-light);
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--mint-deeper);
+}
+
+/* 提醒横幅 */
+.alert-banner {
+  background: linear-gradient(135deg, #fff3cd, #ffe5a0);
+  border: 1px solid #ffe5a0;
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #8a6d00;
+  font-weight: 500;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.85;} }
+
+/* 完成横幅 */
+.complete-banner {
+  background: linear-gradient(135deg, var(--mint-light), var(--mint-deep));
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 14px;
+  color: var(--mint-deeper);
+}
+.complete-banner .emoji { font-size: 40px; }
+.complete-banner h3 { font-size: 16px; margin: 8px 0 4px; }
+.complete-banner p { font-size: 12px; color: var(--text-mid); }
+
+/* 标签 */
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tag-mint { background: var(--mint-light); color: var(--mint-deeper); }
+.tag-coral { background: rgba(255,181,167,0.25); color: #d9716b; }
+.tag-yellow { background: rgba(255,229,160,0.3); color: #8a6d00; }
+.tag-sky { background: rgba(184,224,246,0.3); color: #3a7ca5; }
+
+/* 分隔线 */
+.divider { height: 1px; background: rgba(168,230,207,0.3); margin: 14px 0; }
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 30px 20px;
+  color: var(--text-light);
+}
+.empty-state .emoji { font-size: 36px; margin-bottom: 8px; }
+.empty-state p { font-size: 13px; }
+
+/* 子板块导航（每日充电等） */
+.sub-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+.sub-tab {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1.5px solid var(--mint-light);
+  background: rgba(255,255,255,0.6);
+  font-size: 13px;
+  color: var(--text-mid);
+  cursor: pointer;
+  white-space: nowrap;
+  font-weight: 500;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.sub-tab.active {
+  background: var(--mint-deeper);
+  color: #fff;
+  border-color: var(--mint-deeper);
+}
+
+.sub-page { display: none; }
+.sub-page.active { display: block; animation: fadeIn 0.3s; }
+
+/* 周复盘 */
+.week-selector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.week-chip {
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.6);
+  border: 1.5px solid var(--mint-light);
+  font-size: 12px;
+  color: var(--text-mid);
+  cursor: pointer;
+  font-weight: 500;
+}
+.week-chip.active {
+  background: var(--mint-deeper);
+  color: #fff;
+  border-color: var(--mint-deeper);
+}
+
+.review-field { margin-bottom: 16px; }
+.review-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mint-deeper);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 星盘 */
+.chart-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0;
+}
+.chart-svg { max-width: 100%; height: auto; }
+
+.planet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.planet-card {
+  background: rgba(255,255,255,0.6);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  border: 1px solid rgba(168,230,207,0.3);
+}
+.planet-name { font-size: 12px; color: var(--text-light); }
+.planet-sign { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-top: 2px; }
+
+.fortune-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(168,230,207,0.2);
+}
+.fortune-item:last-child { border-bottom: none; }
+.fortune-icon { font-size: 22px; flex-shrink: 0; }
+.fortune-content { flex: 1; }
+.fortune-label { font-size: 12px; color: var(--text-light); font-weight: 600; }
+.fortune-text { font-size: 13px; color: var(--text-dark); margin-top: 2px; line-height: 1.5; }
+.fortune-stars { color: var(--accent-yellow); font-size: 12px; margin-top: 2px; letter-spacing: 1px; }
+
+/* 食物记录 */
+.food-entry {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background: rgba(255,255,255,0.6);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  align-items: center;
+}
+.food-entry img {
+  width: 50px; height: 50px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.food-info { flex: 1; }
+.food-name { font-size: 13px; font-weight: 600; }
+.food-cal { font-size: 11px; color: var(--accent-coral); font-weight: 600; }
+
+/* 弹窗 */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 20px;
+  max-width: 420px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.modal-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  color: var(--text-dark);
+}
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+
+/* Toast 提示 */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: rgba(45,74,62,0.92);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-size: 13px;
+  z-index: 300;
+  transition: transform 0.3s;
+  backdrop-filter: blur(10px);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ============ 移动端响应式 ============ */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+    box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar { width: 240px; }
+
+  .main {
+    margin-left: 0;
+    padding: 14px 14px 60px;
+  }
+
+  .mobile-header { display: flex; }
+
+  .page-title { font-size: 19px; }
+  .card { padding: 14px; }
+  .stat-row { flex-wrap: wrap; }
+  .stat-box { min-width: calc(50% - 5px); }
+
+  .planet-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+}
+
+@media (max-width: 380px) {
+  .main { padding: 10px 10px 50px; }
+  .card { padding: 12px; }
+  .nav-item { padding: 11px 16px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<div class="bunny-bg"></div>
+
+<!-- 移动端顶部栏 -->
+<div class="mobile-header">
+  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+  <span class="mobile-title" id="mobileTitle">🌿 日语study</span>
+</div>
+
+<!-- 遮罩 -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="app">
+  <!-- 侧边栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"></div>
+      <div class="sidebar-title">echo<small>MY WORKBENCH</small></div>
+    </div>
+    <nav class="nav-list" id="navList">
+      <div class="nav-item active" data-page="japanese" onclick="switchPage('japanese')">
+        <span class="nav-icon">📚</span><span>日语study</span>
+      </div>
+      <div class="nav-item" data-page="rehab" onclick="switchPage('rehab')">
+        <span class="nav-icon">💪</span><span>康复锻炼</span>
+      </div>
+      <div class="nav-item" data-page="exercise" onclick="switchPage('exercise')">
+        <span class="nav-icon">🏃</span><span>每日运动</span>
+      </div>
+      <div class="nav-item" data-page="weight" onclick="switchPage('weight')">
+        <span class="nav-icon">⚖️</span><span>体重管理</span>
+      </div>
+      <div class="nav-item" data-page="charge" onclick="switchPage('charge')">
+        <span class="nav-icon">🔋</span><span>每日充电</span>
+      </div>
+      <div class="nav-item" data-page="astro" onclick="switchPage('astro')">
+        <span class="nav-icon">✨</span><span>星座运势</span>
+      </div>
+      <div class="nav-item" data-page="review" onclick="switchPage('review')">
+        <span class="nav-icon">📝</span><span>周复盘</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">echo workbench · 2026</div>
+  </aside>
+
+  <!-- 主内容 -->
+  <main class="main">
+    <!-- 页面内容将由JS动态渲染 -->
+    <div id="pageContainer"></div>
+  </main>
+</div>
+
+<!-- 弹窗容器 -->
+<div class="modal-overlay" id="modalOverlay"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ 全局数据层 ============
+const DB = {
+  get(key, def) {
+    try { const v = localStorage.getItem('echo_' + key); return v ? JSON.parse(v) : def; }
+    catch(e) { return def; }
+  },
+  set(key, val) { localStorage.setItem('echo_' + key, JSON.stringify(val)); }
+};
+
+// 日期工具
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const weekNum = (date) => {
+  const d = date ? new Date(date) : new Date();
+  const onejan = new Date(d.getFullYear(), 0, 1);
+  return Math.ceil((((d - onejan) / 86400000) + onejan.getDay() + 1) / 7);
+};
+const weekLabel = (date) => {
+  const d = date ? new Date(date) : new Date();
+  return `${d.getFullYear()}-W${String(weekNum(d)).padStart(2,'0')}`;
+};
+const weekRange = (label) => {
+  const [y, w] = label.split('-W');
+  const onejan = new Date(parseInt(y), 0, 1);
+  const dayNum = (parseInt(w) - 1) * 7 + 1;
+  const monday = new Date(parseInt(y), 0, dayNum);
+  monday.setDate(monday.getDate() - monday.getDay() + 1);
+  const sunday = new Date(monday);
+  sunday.setDate(sunday.getDate() + 6);
+  return `${monday.getMonth()+1}/${monday.getDate()} - ${sunday.getMonth()+1}/${sunday.getDate()}`;
+};
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// 页面切换
+const pageTitles = {
+  japanese: '📚 日语study',
+  rehab: '💪 康复锻炼',
+  exercise: '🏃 每日运动',
+  weight: '⚖️ 体重管理',
+  charge: '🔋 每日充电',
+  astro: '✨ 星座运势',
+  review: '📝 周复盘'
+};
+
+function switchPage(page) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector(`.nav-item[data-page="${page}"]`).classList.add('active');
+  document.getElementById('mobileTitle').textContent = pageTitles[page];
+  renderPage(page);
+  closeSidebar();
+  window.scrollTo(0, 0);
+}
+
+function renderPage(page) {
+  const container = document.getElementById('pageContainer');
+  switch(page) {
+    case 'japanese': container.innerHTML = renderJapanese(); break;
+    case 'rehab': container.innerHTML = renderRehab(); break;
+    case 'exercise': container.innerHTML = renderExercise(); break;
+    case 'weight': container.innerHTML = renderWeight(); break;
+    case 'charge': container.innerHTML = renderCharge(); break;
+    case 'astro': container.innerHTML = renderAstro(); break;
+    case 'review': container.innerHTML = renderReview(); break;
+  }
+  // 执行页面初始化
+  if (typeof initPage === 'function') initPage(page);
+}
+
+// ============ 模块渲染函数（将在下方定义） ============
+let initPage = null;
+
+// ... 各模块render函数在下方定义 ...
+
+// ============ 启动 ============
+window.addEventListener('DOMContentLoaded', () => {
+  if (typeof renderAll === 'function') renderAll();
+  switchPage('japanese');
+  // 康复锻炼18:00提醒检查
+  checkRehabReminder();
+});
+
+function checkRehabReminder() {
+  const now = new Date();
+  const hour = now.getHours();
+  if (hour >= 18) {
+    const data = DB.get('rehab_' + todayStr(), []);
+    if (data.length < 5) {
+      // 在rehab页面会显示提醒
+    }
+  }
+}
+</script>
+
+<!-- 各模块脚本 -->
+
+<!-- 模块1: 日语study -->
+<script>
+// ============ 日语study ============
+function renderJapanese() {
+  let courses = DB.get('jp_courses', []);
+  let currentRound = DB.get('jp_round', 1);
+
+  // 如果没有课程，显示初始化引导
+  if (courses.length === 0) {
+    return `
+    <div class="page active">
+      <div class="page-header">
+        <div class="page-title">📚 日语study</div>
+        <div class="page-subtitle">B站日语课程打卡 · 第${currentRound}轮学习周期</div>
+      </div>
+      <div class="card">
+        <div class="empty-state">
+          <div class="emoji">🎌</div>
+          <p>还没有录入课程，开始你的日语学习之旅吧</p>
+        </div>
+        <div style="text-align:center;margin-top:14px">
+          <button class="btn btn-primary" onclick="jpShowAdd()">＋ 录入B站课程</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📖 打卡规则</div>
+        <ul style="font-size:13px;color:var(--text-mid);line-height:2;list-style:none;padding-left:0">
+          <li>✅ 录入B站日语课程清单（每节课标题+链接）</li>
+          <li>✅ 完成一节课即打卡，系统自动记录进度</li>
+          <li>✅ <b>全部课程打卡完成 = 本轮学习周期结束</b></li>
+          <li>✅ 可手动开启新一轮课程周期</li>
+        </ul>
+      </div>
+    </div>`;
+  }
+
+  const doneCount = courses.filter(c => c.done).length;
+  const progress = Math.round(doneCount / courses.length * 100);
+  const allDone = doneCount === courses.length;
+
+  return `
+  <div class="page active">
+    <div class="page-header">
+      <div class="page-title">📚 日语study</div>
+      <div class="page-subtitle">第${currentRound}轮学习周期 · ${courses.length}课时</div>
+    </div>
+
+    ${allDone ? `
+    <div class="complete-banner">
+      <div class="emoji">🎉</div>
+      <h3>本轮学习周期已完成！</h3>
+      <p>恭喜完成全部 ${courses.length} 节日语课程</p>
+      <button class="btn btn-primary" style="margin-top:12px" onclick="jpNewRound()">🚀 开启新一轮课程</button>
+    </div>` : ''}
+
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-num">${doneCount}/${courses.length}</div>
+        <div class="stat-label">已完成课时</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">${progress}%</div>
+        <div class="stat-label">本轮进度</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">${currentRound}</div>
+        <div class="stat-label">第几轮</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📋 课程清单</span>
+        <button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="jpShowAdd()">＋ 添加课程</button>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+      <div style="margin-top:12px">
+        ${courses.map((c, i) => `
+          <div class="checklist-item ${c.done ? 'done' : ''}">
+            <div class="checkbox ${c.done ? 'checked' : ''}" onclick="jpToggle(${i})">${c.done ? '✓' : ''}</div>
+            <div class="item-name">
+              <div>第${i+1}课：${c.title}</div>
+              ${c.url ? `<a href="${c.url}" target="_blank" style="font-size:11px;color:var(--mint-deeper);text-decoration:none">▶ B站链接</a>` : ''}
+            </div>
+            <button class="btn-danger" onclick="jpDelete(${i})">删除</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function jpShowAdd() {
+  showModal(`
+    <div class="modal-title">录入日语课程</div>
+    <div style="margin-bottom:12px">
+      <label class="label">课程标题</label>
+      <input class="input" id="jpTitle" placeholder="如：日语N3语法第1讲">
+    </div>
+    <div style="margin-bottom:12px">
+      <label class="label">B站链接（可选）</label>
+      <input class="input" id="jpUrl" placeholder="https://www.bilibili.com/video/...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="jpSave()">保存</button>
+    </div>
+  `);
+}
+
+function jpSave() {
+  const title = document.getElementById('jpTitle').value.trim();
+  const url = document.getElementById('jpUrl').value.trim();
+  if (!title) { toast('请输入课程标题'); return; }
+  let courses = DB.get('jp_courses', []);
+  courses.push({ title, url, done: false });
+  DB.set('jp_courses', courses);
+  closeModal();
+  renderPage('japanese');
+  toast('课程已添加');
+}
+
+function jpToggle(i) {
+  let courses = DB.get('jp_courses', []);
+  courses[i].done = !courses[i].done;
+  DB.set('jp_courses', courses);
+  renderPage('japanese');
+  if (courses[i].done) toast('打卡成功 ✓');
+}
+
+function jpDelete(i) {
+  let courses = DB.get('jp_courses', []);
+  courses.splice(i, 1);
+  DB.set('jp_courses', courses);
+  renderPage('japanese');
+  toast('已删除');
+}
+
+function jpNewRound() {
+  if (!confirm('确认开启新一轮学习周期？\n当前课程清单将清空，轮次+1')) return;
+  DB.set('jp_courses', []);
+  DB.set('jp_round', DB.get('jp_round', 1) + 1);
+  renderPage('japanese');
+  toast('新一轮学习周期已开启');
+}
+</script>
+
+<!-- 模块2: 康复锻炼 -->
+<script>
+// ============ 康复锻炼（髌骨术后专项） ============
+const REHAB_EXERCISES = [
+  '踝泵', '直腿抬高', '被动伸膝', '侧卧抬腿', '股四头肌收缩练习',
+  '腘绳肌收缩', '被动弯腿练习', '主动弯腿练习', '100-155度仰卧位垂腿',
+  '前向直抬腿练习', '提踵练习', '俯卧屈膝', '俯卧抬腿'
+];
+
+function renderRehab() {
+  const today = todayStr();
+  let doneList = DB.get('rehab_' + today, []);
+
+  // 如果不是今天的记录，重置（按日重置）
+  const doneCount = doneList.length;
+  const allDone = doneCount === REHAB_EXERCISES.length;
+  const progress = Math.round(doneCount / REHAB_EXERCISES.length * 100);
+
+  // 18:00提醒检查
+  const now = new Date();
+  const hour = now.getHours();
+  const showReminder = hour >= 18 && doneCount < 5;
+
+  return `
+  <div class="page active">
+    <div class="page-header">
+      <div class="page-title">💪 康复锻炼</div>
+      <div class="page-subtitle">髌骨术后专项训练 · ${today} · 每日打卡</div>
+    </div>
+
+    ${showReminder ? `
+    <div class="alert-banner">
+      <span style="font-size:20px">⏰</span>
+      <div>
+        <b>康复锻炼提醒</b><br>
+        今日已完成 ${doneCount}/${REHAB_EXERCISES.length} 项，不足5项，请尽快完成训练打卡！
+      </div>
+    </div>` : ''}
+
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-num">${doneCount}/${REHAB_EXERCISES.length}</div>
+        <div class="stat-label">今日完成</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">${progress}%</div>
+        <div class="stat-label">完成率</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">${doneCount >= 5 ? '✓' : '✗'}</div>
+        <div class="stat-label">达标(≥5项)</div>
+      </div>
+    </div>
+
+    ${allDone ? `
+    <div class="complete-banner">
+      <div class="emoji">🏆</div>
+      <h3>今日全部${REHAB_EXERCISES.length}项训练已完成！</h3>
+      <p>坚持康复，早日康复 💪</p>
+    </div>` : ''}
+
+    <div class="card">
+      <div class="card-title">
+        <span>🦵 ${REHAB_EXERCISES.length}项训练动作</span>
+        <button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="rehabReset()">重置今日</button>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+      <div style="margin-top:12px">
+        ${REHAB_EXERCISES.map((name, i) => {
+          const done = doneList.includes(i);
+          return `
+          <div class="checklist-item ${done ? 'done' : ''}">
+            <div class="checkbox ${done ? 'checked' : ''}" onclick="rehabToggle(${i})">${done ? '✓' : ''}</div>
+            <div class="item-name">${i+1}. ${name}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 训练说明</div>
+      <ul style="font-size:13px;color:var(--text-mid);line-height:1.8;list-style:none;padding-left:0">
+        <li>🔹 每日打卡数据<b>按日自动重置</b></li>
+        <li>🔹 每日18:00前，打卡少于5项将<b>自动提醒</b></li>
+        <li>🔹 共${REHAB_EXERCISES.length}项固定训练动作（髌骨术后专项）</li>
+        <li>🔹 建议按顺序逐项完成</li>
+      </ul>
+    </div>
+  </div>`;
+}
+
+function rehabToggle(i) {
+  const today = todayStr();
+  let doneList = DB.get('rehab_' + today, []);
+  const idx = doneList.indexOf(i);
+  if (idx >= 0) doneList.splice(idx, 1);
+  else doneList.push(i);
+  DB.set('rehab_' + today, doneList);
+  renderPage('rehab');
+}
+
+function rehabReset() {
+  if (!confirm('确认重置今日所有打卡记录？')) return;
+  DB.set('rehab_' + todayStr(), []);
+  renderPage('rehab');
+  toast('已重置今日打卡');
+}
+</script>
+
+<!-- 模块3: 每日运动 -->
+<script>
+// ============ 每日运动 ============
+function renderExercise() {
+  let videos = DB.get('ex_videos', []);
+  let todayDone = DB.get('ex_done_' + todayStr(), []);
+
+  return `
+  <div class="page active">
+    <div class="page-header">
+      <div class="page-title">🏃 每日运动</div>
+      <div class="page-subtitle">B站运动视频跟练打卡</div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-num">${videos.length}</div>
+        <div class="stat-label">运动视频</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">${todayDone.length}</div>
+        <div class="stat-label">今日跟练</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">${videos.filter(v => v.totalDone).length}</div>
+        <div class="stat-label">累计完成</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🎯 运动视频清单</span>
+        <button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="exShowAdd()">＋ 添加视频</button>
+      </div>
+      ${videos.length === 0 ? `
+        <div class="empty-state">
+          <div class="emoji">🏃</div>
+          <p>还没有运动视频，添加B站跟练视频开始运动吧</p>
+        </div>
+      ` : videos.map((v, i) => {
+        const doneToday = todayDone.includes(i);
+        return `
+        <div class="checklist-item ${doneToday ? 'done' : ''}">
+          <div class="checkbox ${doneToday ? 'checked' : ''}" onclick="exToggle(${i})">${doneToday ? '✓' : ''}</div>
+          <div class="item-name">
+            <div>${v.title}</div>
+            ${v.url ? `<a href="${v.url}" target="_blank" style="font-size:11px;color:var(--mint-deeper);text-decoration:none">▶ B站跟练</a>` : ''}
+            ${v.totalDone ? `<span class="tag tag-mint" style="margin-left:4px">已跟练${v.totalDone}次</span>` : ''}
+          </div>
+          <button class="btn-danger" onclick="exDelete(${i})">删除</button>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function exShowAdd() {
+  showModal(`
+    <div class="modal-title">添加运动视频</div>
+    <div style="margin-bottom:12px">
+      <label class="label">视频标题</label>
+      <input class="input" id="exTitle" placeholder="如：帕梅拉30分钟有氧">
+    </div>
+    <div style="margin-bottom:12px">
+      <label class="label">B站链接</label>
+      <input class="input" id="exUrl" placeholder="https://www.bilibili.com/video/...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="exSave()">保存</button>
+    </div>
+  `);
+}
+
+function exSave() {
+  const title = document.getElementById('exTitle').value.trim();
+  const url = document.getElementById('exUrl').value.trim();
+  if (!title) { toast('请输入视频标题'); return; }
+  let videos = DB.get('ex_videos', []);
+  videos.push({ title, url, totalDone: 0 });
+  DB.set('ex_videos', videos);
+  closeModal();
+  renderPage('exercise');
+  toast('视频已添加');
+}
+
+function exToggle(i) {
+  let todayDone = DB.get('ex_done_' + todayStr(), []);
+  let videos = DB.get('ex_videos', []);
+  const idx = todayDone.indexOf(i);
+  if (idx >= 0) {
+    todayDone.splice(idx, 1);
+    videos[i].totalDone = Math.max(0, (videos[i].totalDone || 0) - 1);
+  } else {
+    todayDone.push(i);
+    videos[i].totalDone = (videos[i].totalDone || 0) + 1;
+  }
+  DB.set('ex_done_' + todayStr(), todayDone);
+  DB.set('ex_videos', videos);
+  renderPage('exercise');
+}
+
+function exDelete(i) {
+  let videos = DB.get('ex_videos', []);
+  videos.splice(i, 1);
+  DB.set('ex_videos', videos);
+  renderPage('exercise');
+  toast('已删除');
+}
+</script>
+
+<!-- 模块4: 体重管理 -->
+<script>
+// ============ 体重管理 ============
+let weightViewMonth = new Date();
+
+function renderWeight() {
+  return `
+  <div class="page active">
+    <div class="page-header">
+      <div class="page-title">⚖️ 体重管理</div>
+      <div class="page-subtitle">体重日历 + 每日摄入卡路里</div>
+    </div>
+
+    <div class="sub-tabs">
+      <div class="sub-tab active" onclick="weightSwitchTab('calendar', this)">📅 体重日历</div>
+      <div class="sub-tab" onclick="weightSwitchTab('intake', this)">🍽️ 每日摄入</div>
+    </div>
+
+    <div id="weightCalendar" class="sub-page active"></div>
+    <div id="weightIntake" class="sub-page"></div>
+  </div>`;
+}
+
+function weightSwitchTab(tab, el) {
+  document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('weightCalendar').classList.remove('active');
+  document.getElementById('weightIntake').classList.remove('active');
+  if (tab === 'calendar') {
+    document.getElementById('weightCalendar').classList.add('active');
+    renderWeightCalendar();
+  } else {
+    document.getElementById('weightIntake').classList.add('active');
+    renderWeightIntake();
+  }
+}
+
+function renderWeightCalendar() {
+  const container = document.getElementById('weightCalendar');
+  if (!container) return;
+  const weights = DB.get('weight_data', {});
+  const y = weightViewMonth.getFullYear();
+  const m = weightViewMonth.getMonth();
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const today = new Date();
+  const isCurrentMonth = today.getFullYear() === y && today.getMonth() === m;
+
+  let latestWeight = '';
+  const allDates = Object.keys(weights).sort();
+  if (allDates.length) latestWeight = weights[allDates[allDates.length - 1]];
+
+  let html = `
+  <div class="card">
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="weightPrevMonth()">‹</button>
+      <span class="cal-month-label">${y}年${m+1}月</span>
+      <button class="cal-nav-btn" onclick="weightNextMonth()">›</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <span class="tag tag-mint">最新体重：${latestWeight || '—'} kg</span>
+    </div>
+    <div class="calendar-grid">
+      ${['日','一','二','三','四','五','六'].map(d => `<div class="cal-head">${d}</div>`).join('')}
+      ${Array(firstDay).fill('<div class="cal-day empty"></div>').join('')}
+      ${Array.from({length: daysInMonth}, (_, i) => {
+        const day = i + 1;
+        const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const w = weights[dateStr];
+        const isToday = isCurrentMonth && day === today.getDate();
+        return `<div class="cal-day ${w ? 'has-data' : ''} ${isToday ? 'today' : ''}" onclick="weightAdd('${dateStr}')">
+          <span>${day}</span>
+          ${w ? `<span class="cal-val">${w}</span>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:var(--text-light)">
+      点击日期录入体重 · 绿色标记表示已登记
+    </div>
+  </div>`;
+
+  // 体重趋势
+  const recentWeights = Object.entries(weights).sort().slice(-7);
+  if (recentWeights.length >= 2) {
+    html += `
+    <div class="card">
+      <div class="card-title">📈 近期体重趋势</div>
+      ${recentWeights.map(([date, w]) => `
+        <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid rgba(168,230,207,0.15)">
+          <span style="color:var(--text-mid)">${date}</span>
+          <span style="font-weight:600;color:var(--mint-deeper)">${w} kg</span>
+        </div>
+      `).join('')}
+    </div>`;
+  }
+
+  container.innerHTML = html;
+}
+
+function weightPrevMonth() { weightViewMonth.setMonth(weightViewMonth.getMonth() - 1); renderWeightCalendar(); }
+function weightNextMonth() { weightViewMonth.setMonth(weightViewMonth.getMonth() + 1); renderWeightCalendar(); }
+
+function weightAdd(dateStr) {
+  const existing = DB.get('weight_data', {})[dateStr] || '';
+  showModal(`
+    <div class="modal-title">录入体重 · ${dateStr}</div>
+    <div style="margin-bottom:12px">
+      <label class="label">体重 (kg)</label>
+      <input class="input" id="weightInput" type="number" step="0.1" value="${existing}" placeholder="如 65.5">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="weightSave('${dateStr}')">保存</button>
+    </div>
+  `);
+}
+
+function weightSave(dateStr) {
+  const val = parseFloat(document.getElementById('weightInput').value);
+  if (isNaN(val) || val <= 0) { toast('请输入有效体重'); return; }
+  let data = DB.get('weight_data', {});
+  data[dateStr] = val;
+  DB.set('weight_data', data);
+  closeModal();
+  renderWeightCalendar();
+  toast('体重已记录');
+}
+
+// 每日摄入
+function renderWeightIntake() {
+  const container = document.getElementById('weightIntake');
+  if (!container) return;
+  const today = todayStr();
+  let foods = DB.get('intake_' + today, []);
+  const totalCal = foods.reduce((s, f) => s + (f.cal || 0), 0);
+  const targetCal = DB.get('intake_target', 2000);
+
+  container.innerHTML = `
+  <div class="card">
+    <div class="card-title">
+      <span>🍽️ 今日饮食 · ${today}</span>
+      <button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="intakeShowAdd()">＋ 添加</button>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-num">${totalCal}</div>
+        <div class="stat-label">已摄入 (kcal)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">${Math.max(0, targetCal - totalCal)}</div>
+        <div class="stat-label">剩余 (kcal)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">${foods.length}</div>
+        <div class="stat-label">食物记录</div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100, totalCal/targetCal*100)}%"></div></div>
+    <div style="font-size:11px;color:var(--text-light);margin-top:4px">目标：${targetCal} kcal · 已用 ${Math.round(totalCal/targetCal*100)}%</div>
+    <div style="margin-top:6px">
+      <label class="label">每日目标 (kcal)</label>
+      <input class="input" type="number" value="${targetCal}" style="width:120px;display:inline-block" onchange="intakeSetTarget(this.value)">
+    </div>
+  </div>
+
+  ${foods.length === 0 ? `
+    <div class="card">
+      <div class="empty-state">
+        <div class="emoji">🥗</div>
+        <p>今日还没有饮食记录</p>
+      </div>
+    </div>
+  ` : `
+    <div class="card">
+      <div class="card-title">📝 食物明细</div>
+      ${foods.map((f, i) => `
+        <div class="food-entry">
+          ${f.img ? `<img src="${f.img}" alt="食物">` : `<div style="width:50px;height:50px;border-radius:8px;background:var(--mint-light);display:flex;align-items:center;justify-content:center;font-size:20px">🍱</div>`}
+          <div class="food-info">
+            <div class="food-name">${f.name}</div>
+            <div class="food-cal">${f.cal} kcal · ${f.qty || ''}</div>
+          </div>
+          <button class="btn-danger" onclick="intakeDelete(${i})">删除</button>
+        </div>
+      `).join('')}
+    </div>
+  `}`;
+}
+
+function intakeShowAdd() {
+  showModal(`
+    <div class="modal-title">添加饮食记录</div>
+    <div style="margin-bottom:12px">
+      <label class="label">食物名称</label>
+      <input class="input" id="foodName" placeholder="如：米饭一碗">
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:12px">
+      <div style="flex:1">
+        <label class="label">分量/描述</label>
+        <input class="input" id="foodQty" placeholder="如：200g">
+      </div>
+      <div style="flex:1">
+        <label class="label">卡路里 (kcal)</label>
+        <input class="input" id="foodCal" type="number" placeholder="如：230">
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <label class="label">饮食照片（可选）</label>
+      <input class="input" type="file" accept="image/*" id="foodImg" onchange="intakePreviewImg(this)">
+      <div id="imgPreview" style="margin-top:8px"></div>
+    </div>
+    <div style="font-size:12px;color:var(--text-light);background:var(--mint-lighter);padding:8px 12px;border-radius:8px">
+      💡 常见卡路里参考：米饭100g≈116kcal · 鸡蛋1个≈70kcal · 苹果1个≈52kcal
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="intakeSave()">保存</button>
+    </div>
+  `);
+}
+
+let intakeImgData = '';
+function intakePreviewImg(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 500000) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 200;
+        const scale = Math.min(maxW / img.width, 1);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        intakeImgData = canvas.toDataURL('image/jpeg', 0.7);
+        document.getElementById('imgPreview').innerHTML = `<img src="${intakeImgData}" style="width:80px;height:80px;border-radius:8px;object-fit:cover">`;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  } else {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      intakeImgData = e.target.result;
+      document.getElementById('imgPreview').innerHTML = `<img src="${intakeImgData}" style="width:80px;height:80px;border-radius:8px;object-fit:cover">`;
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function intakeSave() {
+  const name = document.getElementById('foodName').value.trim();
+  const cal = parseInt(document.getElementById('foodCal').value) || 0;
+  const qty = document.getElementById('foodQty').value.trim();
+  if (!name) { toast('请输入食物名称'); return; }
+  const today = todayStr();
+  let foods = DB.get('intake_' + today, []);
+  foods.push({ name, cal, qty, img: intakeImgData });
+  DB.set('intake_' + today, foods);
+  intakeImgData = '';
+  closeModal();
+  renderWeightIntake();
+  toast('饮食已记录');
+}
+
+function intakeDelete(i) {
+  let foods = DB.get('intake_' + todayStr(), []);
+  foods.splice(i, 1);
+  DB.set('intake_' + todayStr(), foods);
+  renderWeightIntake();
+}
+
+function intakeSetTarget(val) {
+  DB.set('intake_target', parseInt(val) || 2000);
+  renderWeightIntake();
+}
+</script>
+
+<!-- 模块5: 每日充电 -->
+<script>
+// ============ 每日充电 ============
+function renderCharge() {
+  return `
+  <div class="page active">
+    <div class="page-header">
+      <div class="page-title">🔋 每日充电</div>
+      <div class="page-subtitle">哲学 · 画画 · AI学习 · 阅读 · 持续成长</div>
+    </div>
+
+    <div class="sub-tabs">
+      <div class="sub-tab active" onclick="chargeSwitch('philosophy', this)">🎓 哲学课程</div>
+      <div class="sub-tab" onclick="chargeSwitch('drawing', this)">🎨 画画课程</div>
+      <div class="sub-tab" onclick="chargeSwitch('ai', this)">🤖 AI学习</div>
+      <div class="sub-tab" onclick="chargeSwitch('reading', this)">📖 阅读</div>
+      <div class="sub-tab" onclick="chargeSwitch('add', this)" style="border-style:dashed">＋ 新增</div>
+    </div>
+
+    <div id="chargeContent"></div>
+  </div>`;
+}
+
+function chargeSwitch(tab, el) {
+  document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const container = document.getElementById('chargeContent');
+  switch(tab) {
+    case 'philosophy': container.innerHTML = renderPhilosophy(); break;
+    case 'drawing': container.innerHTML = renderDrawing(); break;
+    case 'ai': container.innerHTML = renderAI(); break;
+    case 'reading': container.innerHTML = renderReading(); break;
+    case 'add': container.innerHTML = renderChargeAdd(); break;
+  }
+}
+
+// 哲学课程（同日语逻辑）
+function renderPhilosophy() {
+  let courses = DB.get('philo_courses', []);
+  let round = DB.get('philo_round', 1);
+  if (courses.length === 0) {
+    return `
+    <div class="card">
+      <div class="empty-state">
+        <div class="emoji">🎓</div>
+        <p>还没有哲学课程，导入B站课程开始学习</p>
+      </div>
+      <div style="text-align:center;margin-top:14px">
+        <button class="btn btn-primary" onclick="philoShowAdd()">＋ 导入课程</button>
+      </div>
+    </div>`;
+  }
+  const done = courses.filter(c => c.done).length;
+  const progress = Math.round(done / courses.length * 100);
+  const allDone = done === courses.length;
+  return `
+  ${allDone ? `<div class="complete-banner"><div class="emoji">🎉</div><h3>哲学课程第${round}轮已完成！</h3><button class="btn btn-primary" style="margin-top:10px" onclick="philoNewRound()">开启新一轮</button></div>` : ''}
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-num">${done}/${courses.length}</div><div class="stat-label">已完成</div></div>
+    <div class="stat-box"><div class="stat-num">${progress}%</div><div class="stat-label">进度</div></div>
+    <div class="stat-box"><div class="stat-num">${round}</div><div class="stat-label">第几轮</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>📋 课程清单</span><button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="philoShowAdd()">＋ 添加</button></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+    <div style="margin-top:12px">
+      ${courses.map((c, i) => `
+        <div class="checklist-item ${c.done ? 'done' : ''}">
+          <div class="checkbox ${c.done ? 'checked' : ''}" onclick="philoToggle(${i})">${c.done ? '✓' : ''}</div>
+          <div class="item-name"><div>第${i+1}课：${c.title}</div>${c.url ? `<a href="${c.url}" target="_blank" style="font-size:11px;color:var(--mint-deeper);text-decoration:none">▶ B站链接</a>` : ''}</div>
+          <button class="btn-danger" onclick="philoDelete(${i})">删除</button>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function philoShowAdd() {
+  showModal(`
+    <div class="modal-title">导入哲学课程</div>
+    <div style="margin-bottom:12px"><label class="label">课程标题</label><input class="input" id="philoTitle" placeholder="如：西方哲学史第1讲"></div>
+    <div style="margin-bottom:12px"><label class="label">B站链接（可选）</label><input class="input" id="philoUrl" placeholder="https://www.bilibili.com/video/..."></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="philoSave()">保存</button></div>
+  `);
+}
+function philoSave() {
+  const title = document.getElementById('philoTitle').value.trim();
+  const url = document.getElementById('philoUrl').value.trim();
+  if (!title) { toast('请输入课程标题'); return; }
+  let courses = DB.get('philo_courses', []);
+  courses.push({ title, url, done: false });
+  DB.set('philo_courses', courses);
+  closeModal();
+  document.getElementById('chargeContent').innerHTML = renderPhilosophy();
+  toast('课程已添加');
+}
+function philoToggle(i) {
+  let courses = DB.get('philo_courses', []);
+  courses[i].done = !courses[i].done;
+  DB.set('philo_courses', courses);
+  document.getElementById('chargeContent').innerHTML = renderPhilosophy();
+}
+function philoDelete(i) {
+  let courses = DB.get('philo_courses', []);
+  courses.splice(i, 1);
+  DB.set('philo_courses', courses);
+  document.getElementById('chargeContent').innerHTML = renderPhilosophy();
+}
+function philoNewRound() {
+  if (!confirm('开启新一轮哲学课程？')) return;
+  DB.set('philo_courses', []);
+  DB.set('philo_round', DB.get('philo_round', 1) + 1);
+  document.getElementById('chargeContent').innerHTML = renderPhilosophy();
+}
+
+// 画画课程（30课时打卡）
+function renderDrawing() {
+  const total = 30;
+  let done = DB.get('draw_done', []);
+  const progress = Math.round(done.length / total * 100);
+  return `
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-num">${done.length}/${total}</div><div class="stat-label">已完成课时</div></div>
+    <div class="stat-box"><div class="stat-num">${progress}%</div><div class="stat-label">进度</div></div>
+    <div class="stat-box"><div class="stat-num">${total - done.length}</div><div class="stat-label">剩余课时</div></div>
+  </div>
+  ${done.length === total ? `<div class="complete-banner"><div class="emoji">🎨</div><h3>30课时全部完成！</h3><p>画画技能up up！</p></div>` : ''}
+  <div class="card">
+    <div class="card-title"><span>🎨 30课时打卡</span><button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="drawReset()">重置</button></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:8px;margin-top:14px">
+      ${Array.from({length: total}, (_, i) => {
+        const isDone = done.includes(i);
+        return `<div onclick="drawToggle(${i})" style="aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;font-size:12px;font-weight:600;transition:all 0.2s;background:${isDone ? 'var(--mint-deeper)' : 'rgba(255,255,255,0.6)'};color:${isDone ? '#fff' : 'var(--text-mid)'};border:1.5px solid ${isDone ? 'var(--mint-deeper)' : 'var(--mint-light)'}">
+          <span style="font-size:16px">${isDone ? '✓' : (i+1)}</span>
+          <span style="font-size:9px;opacity:0.8">课时</span>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+function drawToggle(i) {
+  let done = DB.get('draw_done', []);
+  const idx = done.indexOf(i);
+  if (idx >= 0) done.splice(idx, 1);
+  else done.push(i);
+  DB.set('draw_done', done);
+  document.getElementById('chargeContent').innerHTML = renderDrawing();
+}
+function drawReset() {
+  if (!confirm('确认重置所有画画课时打卡？')) return;
+  DB.set('draw_done', []);
+  document.getElementById('chargeContent').innerHTML = renderDrawing();
+}
+
+// AI学习笔记
+function renderAI() {
+  let notes = DB.get('ai_notes', []);
+  return `
+  <div class="card">
+    <div class="card-title"><span>🤖 AI学习笔记</span><button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="aiShowAdd()">＋ 新笔记</button></div>
+    ${notes.length === 0 ? `<div class="empty-state"><div class="emoji">🤖</div><p>开始记录你的AI学习心得吧</p></div>` :
+    notes.slice().reverse().map((n, idx) => {
+      const i = notes.length - 1 - idx;
+      return `<div style="background:rgba(255,255,255,0.6);border-radius:10px;padding:12px;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span class="tag tag-sky">${n.date}</span>
+          <button class="btn-danger" onclick="aiDelete(${i})">删除</button>
+        </div>
+        <div style="font-size:13px;color:var(--text-dark);line-height:1.6;white-space:pre-wrap">${n.content}</div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function aiShowAdd() {
+  showModal(`
+    <div class="modal-title">AI学习笔记</div>
+    <div style="margin-bottom:12px"><label class="label">学习心得</label><textarea class="textarea" id="aiContent" placeholder="记录今天的AI学习心得..." style="min-height:120px"></textarea></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="aiSave()">保存</button></div>
+  `);
+}
+function aiSave() {
+  const content = document.getElementById('aiContent').value.trim();
+  if (!content) { toast('请输入内容'); return; }
+  let notes = DB.get('ai_notes', []);
+  notes.push({ date: todayStr(), content });
+  DB.set('ai_notes', notes);
+  closeModal();
+  document.getElementById('chargeContent').innerHTML = renderAI();
+  toast('笔记已保存');
+}
+function aiDelete(i) {
+  let notes = DB.get('ai_notes', []);
+  notes.splice(i, 1);
+  DB.set('ai_notes', notes);
+  document.getElementById('chargeContent').innerHTML = renderAI();
+}
+
+// 阅读日历
+let readingViewMonth = new Date();
+function renderReading() {
+  const records = DB.get('reading_data', {});
+  const y = readingViewMonth.getFullYear();
+  const m = readingViewMonth.getMonth();
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const today = new Date();
+  const isCurrentMonth = today.getFullYear() === y && today.getMonth() === m;
+
+  // 本月统计
+  const monthKeys = Object.keys(records).filter(k => k.startsWith(`${y}-${String(m+1).padStart(2,'0')}`));
+  const totalTime = monthKeys.reduce((s, k) => s + (records[k].duration || 0), 0);
+
+  return `
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-num">${monthKeys.length}</div><div class="stat-label">本月阅读天数</div></div>
+    <div class="stat-box"><div class="stat-num">${totalTime}</div><div class="stat-label">本月阅读(分钟)</div></div>
+    <div class="stat-box"><div class="stat-num">${Math.round(totalTime/60*10)/10}</div><div class="stat-label">本月阅读(小时)</div></div>
+  </div>
+  <div class="card">
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="readingPrev()">‹</button>
+      <span class="cal-month-label">${y}年${m+1}月</span>
+      <button class="cal-nav-btn" onclick="readingNext()">›</button>
+    </div>
+    <div class="calendar-grid">
+      ${['日','一','二','三','四','五','六'].map(d => `<div class="cal-head">${d}</div>`).join('')}
+      ${Array(firstDay).fill('<div class="cal-day empty"></div>').join('')}
+      ${Array.from({length: daysInMonth}, (_, i) => {
+        const day = i + 1;
+        const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const r = records[dateStr];
+        const isToday = isCurrentMonth && day === today.getDate();
+        return `<div class="cal-day ${r ? 'has-data' : ''} ${isToday ? 'today' : ''}" onclick="readingAdd('${dateStr}')">
+          <span>${day}</span>
+          ${r ? `<span class="cal-val">📖</span>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="margin-top:10px;font-size:12px;color:var(--text-light)">点击日期记录阅读</div>
+  </div>
+  ${monthKeys.length > 0 ? `
+  <div class="card">
+    <div class="card-title">📖 本月阅读记录</div>
+    ${monthKeys.sort().reverse().map(k => {
+      const r = records[k];
+      return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(168,230,207,0.15);font-size:13px">
+        <div><span style="color:var(--text-mid)">${k}</span><br><span style="font-weight:600">${r.book || '—'}</span></div>
+        <span class="tag tag-mint">${r.duration}分钟</span>
+      </div>`;
+    }).join('')}
+  </div>` : ''}
+  `;
+}
+function readingPrev() { readingViewMonth.setMonth(readingViewMonth.getMonth()-1); document.getElementById('chargeContent').innerHTML = renderReading(); }
+function readingNext() { readingViewMonth.setMonth(readingViewMonth.getMonth()+1); document.getElementById('chargeContent').innerHTML = renderReading(); }
+function readingAdd(dateStr) {
+  const existing = DB.get('reading_data', {})[dateStr] || {};
+  showModal(`
+    <div class="modal-title">阅读记录 · ${dateStr}</div>
+    <div style="margin-bottom:12px"><label class="label">阅读书目</label><input class="input" id="readBook" value="${existing.book || ''}" placeholder="如：百年孤独"></div>
+    <div style="margin-bottom:12px"><label class="label">阅读时长 (分钟)</label><input class="input" id="readDuration" type="number" value="${existing.duration || ''}" placeholder="如：60"></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="readingSave('${dateStr}')">保存</button></div>
+  `);
+}
+function readingSave(dateStr) {
+  const book = document.getElementById('readBook').value.trim();
+  const duration = parseInt(document.getElementById('readDuration').value) || 0;
+  if (!book && !duration) { toast('请填写信息'); return; }
+  let data = DB.get('reading_data', {});
+  data[dateStr] = { book, duration };
+  DB.set('reading_data', data);
+  closeModal();
+  document.getElementById('chargeContent').innerHTML = renderReading();
+  toast('阅读已记录');
+}
+
+// 新增板块入口
+function renderChargeAdd() {
+  return `
+  <div class="card">
+    <div class="card-title">➕ 新增充电板块</div>
+    <div class="empty-state">
+      <div class="emoji">🌱</div>
+      <p>当前已内置4大板块：哲学课程、画画课程、AI学习、阅读</p>
+      <p style="margin-top:8px">更多板块开发中，敬请期待...</p>
+    </div>
+    <div style="background:var(--mint-lighter);padding:14px;border-radius:10px;margin-top:10px;font-size:13px;color:var(--text-mid);line-height:1.8">
+      <b>💡 板块说明：</b><br>
+      • 哲学课程：B站课程导入+打卡（同日语逻辑）<br>
+      • 画画课程：30课时打卡模式<br>
+      • AI学习：文字笔记，持续记录心得<br>
+      • 阅读：日历视图，记录书目+时长
+    </div>
+  </div>`;
+}
+</script>
+
+<!-- 模块6: 星座运势 -->
+<script>
+// ============ 星座运势 ============
+const NATAL_CHART = {
+  sun: { sign: '魔羯座', degree: '19°11\'', house: '第10宫' },
+  moon: { sign: '水瓶座', degree: '26°44\'', house: '第11宫' },
+  ascendant: { sign: '牡羊座', degree: '10°49\'', house: '第1宫' },
+  mercury: { sign: '魔羯座', degree: '15°35\'', house: '第10宫' },
+  venus: { sign: '射手座', degree: '12°04\'', house: '第8宫' },
+  mars: { sign: '双鱼座', degree: '04°40\'', house: '第12宫' },
+  jupiter: { sign: '牡羊座', degree: '25°43\'', house: '第1宫' },
+  saturn: { sign: '金牛座', degree: '10°17\'', house: '第1宫', retrograde: true },
+  uranus: { sign: '水瓶座', degree: '15°15\'', house: '第11宫' },
+  neptune: { sign: '水瓶座', degree: '03°30\'', house: '第11宫' },
+  pluto: { sign: '射手座', degree: '11°45\'', house: '第8宫' }
+};
+
+const SIGN_EMOJI = {
+  '牡羊座':'♈','金牛座':'♉','双子座':'♊','巨蟹座':'♋','狮子座':'♌','处女座':'♍',
+  '天秤座':'♎','天蝎座':'♏','射手座':'♐','魔羯座':'♑','水瓶座':'♒','双鱼座':'♓'
+};
+
+const PLANET_NAMES = {
+  sun:'太阳', moon:'月亮', ascendant:'上升', mercury:'水星', venus:'金星',
+  mars:'火星', jupiter:'木星', saturn:'土星', uranus:'天王星', neptune:'海王星', pluto:'冥王星'
+};
+
+// 每日运势生成（基于星盘+日期种子）
+function generateDailyFortune() {
+  const today = todayStr();
+  // 用日期构造种子
+  const dateNum = parseInt(today.replace(/-/g, '').substring(2));
+  const seed1 = (dateNum * 7) % 100;
+  const seed2 = (dateNum * 11) % 100;
+  const seed3 = (dateNum * 13) % 100;
+
+  // 用确定算法在固定列表中选
+  const pick = (arr, n) => arr[(n + dateNum) % arr.length];
+
+  const fortunes = {
+    overall: ['整体运势平稳向上，适合推进重要计划', '能量充沛的一天，行动力强', '保持耐心，慢工出细活', '灵感涌现，适合创意工作', '人际关系和谐，适合沟通交流'],
+    love: ['感情运势温暖，适合表达心意', '单身者有机会遇到心动对象', '与伴侣关系稳定，适合深入交流', '需要给彼此一些空间', '魅力值上升，社交运佳'],
+    career: ['事业运旺盛，目标清晰', '适合处理细节工作', '有贵人相助，把握机会', '注意沟通方式避免误解', '执行力强，适合推进项目'],
+    wealth: ['财运平稳，适合理财规划', '有小额进账机会', '消费需理性，避免冲动', '投资运佳需谨慎', '适合长期理财布局'],
+    health: ['精力充沛适合运动', '注意休息避免过劳', '心理健康值得重视', '饮食宜清淡', '注意关节保养']
+  };
+
+  const colors = ['薄荷绿','奶油白','天空蓝','暖橘色','薰衣草紫','柠檬黄'];
+  const dirs = ['东方','东南','南方','西南','西方','西北','北方','东北'];
+
+  return {
+    date: today,
+    sunSign: '魔羯座',
+    overall: pick(fortunes.overall, seed1),
+    overallStars: 3 + (seed1 % 3),
+    love: pick(fortunes.love, seed2),
+    loveStars: 2 + (seed2 % 4),
+    career: pick(fortunes.career, seed3),
+    careerStars: 3 + (seed3 % 3),
+    wealth: pick(fortunes.wealth, seed1 + seed2),
+    wealthStars: 2 + (seed3 % 4),
+    health: pick(fortunes.health, seed2 + seed3),
+    healthStars: 3 + (seed1 % 3),
+    luckyColor: colors[seed1 % colors.length],
+    luckyNum: 1 + (seed3 % 9),
+    luckyDir: dirs[seed2 % dirs.length]
+  };
+}
+
+const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+function renderAstro() {
+  const fortune = generateDailyFortune();
+  return `
+  <div class="page active">
+    <div class="page-header">
+      <div class="page-title">✨ 星座运势</div>
+      <div class="page-subtitle">基于完整本命星盘 · ${fortune.date} 每日专属运势</div>
+    </div>
+
+    <!-- 本命盘概要 -->
+    <div class="card">
+      <div class="card-title">🔮 本命星盘概要</div>
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:10px">出生信息：2000年1月10日 11:40 · 湖北仙桃</div>
+      <div class="chart-container">
+        ${renderChartSVG()}
+      </div>
+      <div class="planet-grid">
+        ${Object.entries(NATAL_CHART).map(([k, v]) => `
+          <div class="planet-card">
+            <div class="planet-name">${PLANET_NAMES[k]}${v.retrograde ? ' ℞' : ''}</div>
+            <div class="planet-sign">${SIGN_EMOJI[v.sign]} ${v.sign}</div>
+            <div style="font-size:10px;color:var(--text-light)">${v.degree} · ${v.house}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- 星盘解读 -->
+    <div class="card">
+      <div class="card-title">🌟 星盘核心解读</div>
+      <div style="font-size:13px;color:var(--text-dark);line-height:1.8">
+        <p style="margin-bottom:8px"><b>☀️ 太阳魔羯座（第10宫）</b>：天生的事业型人才，目标感强，脚踏实地追求社会成就。有很强的责任感和执行力。</p>
+        <p style="margin-bottom:8px"><b>🌙 月亮水瓶座（第11宫）</b>：内心独立而前卫，情感上需要自由空间。重视友谊和群体归属，思想开明。</p>
+        <p style="margin-bottom:8px"><b>🌅 上升牡羊座</b>：外在形象积极主动，给人热情有冲劲的第一印象。行动力强，敢于开拓。</p>
+        <p style="margin-bottom:8px"><b>💫 木星合上升（第1宫）</b>：自带幸运光环，个人魅力和扩张能量强大，机遇常主动找上门。</p>
+        <p><b>🔥 元素分布</b>：火4 · 土3 · 风3 · 水1 — 以火土能量为主导，行动力与务实并重。</p>
+      </div>
+    </div>
+
+    <!-- 今日运势 -->
+    <div class="card">
+      <div class="card-title">📅 今日专属运势 · ${fortune.date}</div>
+
+      <div style="text-align:center;padding:16px;background:linear-gradient(135deg,var(--mint-light),var(--mint-lighter));border-radius:12px;margin-bottom:14px">
+        <div style="font-size:13px;color:var(--text-mid)">今日太阳星座</div>
+        <div style="font-size:22px;font-weight:700;color:var(--mint-deeper);margin:4px 0">${SIGN_EMOJI[fortune.sunSign]} ${fortune.sunSign}</div>
+        <div style="font-size:24px;color:var(--accent-yellow)">${stars(fortune.overallStars)}</div>
+      </div>
+
+      <div class="fortune-item">
+        <div class="fortune-icon">🌟</div>
+        <div class="fortune-content">
+          <div class="fortune-label">综合运势</div>
+          <div class="fortune-text">${fortune.overall}</div>
+          <div class="fortune-stars">${stars(fortune.overallStars)}</div>
+        </div>
+      </div>
+      <div class="fortune-item">
+        <div class="fortune-icon">💕</div>
+        <div class="fortune-content">
+          <div class="fortune-label">爱情运势</div>
+          <div class="fortune-text">${fortune.love}</div>
+          <div class="fortune-stars">${stars(fortune.loveStars)}</div>
+        </div>
+      </div>
+      <div class="fortune-item">
+        <div class="fortune-icon">💼</div>
+        <div class="fortune-content">
+          <div class="fortune-label">事业运势</div>
+          <div class="fortune-text">${fortune.career}</div>
+          <div class="fortune-stars">${stars(fortune.careerStars)}</div>
+        </div>
+      </div>
+      <div class="fortune-item">
+        <div class="fortune-icon">💰</div>
+        <div class="fortune-content">
+          <div class="fortune-label">财运</div>
+          <div class="fortune-text">${fortune.wealth}</div>
+          <div class="fortune-stars">${stars(fortune.wealthStars)}</div>
+        </div>
+      </div>
+      <div class="fortune-item">
+        <div class="fortune-icon">🏃</div>
+        <div class="fortune-content">
+          <div class="fortune-label">健康运势</div>
+          <div class="fortune-text">${fortune.health}</div>
+          <div class="fortune-stars">${stars(fortune.healthStars)}</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <span class="tag tag-mint">🎨 幸运色：${fortune.luckyColor}</span>
+        <span class="tag tag-yellow">🔢 幸运数字：${fortune.luckyNum}</span>
+        <span class="tag tag-sky">🧭 幸运方位：${fortune.luckyDir}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+// 简易星盘SVG
+function renderChartSVG() {
+  const planets = [
+    {name:'☉', sign:'摩羯', angle: 191, color:'#e8a838'},
+    {name:'☽', sign:'水瓶', angle: 267, color:'#7da8d4'},
+    {name:'☿', sign:'摩羯', angle: 156, color:'#a8d4a8'},
+    {name:'♀', sign:'射手', angle: 122, color:'#e8a8c8'},
+    {name:'♂', sign:'双鱼', angle: 35, color:'#d47a7a'},
+    {name:'♃', sign:'牡羊', angle: 256, color:'#d4a84a'},
+    {name:'♄', sign:'金牛', angle: 101, color:'#a89a7a'},
+    {name:'♅', sign:'水瓶', angle: 195, color:'#7ad4d4'},
+    {name:'♆', sign:'水瓶', angle: 183, color:'#9a7ad4'},
+    {name:'♇', sign:'射手', angle: 122, color:'#7a5a7a'}
+  ];
+  const cx = 150, cy = 150, r1 = 140, r2 = 100, r3 = 55;
+  let svg = `<svg class="chart-svg" width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${r1}" fill="none" stroke="#7dcda8" stroke-width="1.5"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${r2}" fill="none" stroke="#a8e6cf" stroke-width="1"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${r3}" fill="rgba(168,230,207,0.1)" stroke="#7dcda8" stroke-width="1"/>`;
+  // 十二宫分隔线
+  for (let i = 0; i < 12; i++) {
+    const a = (i * 30 - 90) * Math.PI / 180;
+    svg += `<line x1="${cx + r3 * Math.cos(a)}" y1="${cy + r3 * Math.sin(a)}" x2="${cx + r1 * Math.cos(a)}" y2="${cy + r1 * Math.sin(a)}" stroke="#a8e6cf" stroke-width="0.5" opacity="0.5"/>`;
+  }
+  // 行星位置
+  planets.forEach(p => {
+    const a = (p.angle - 90) * Math.PI / 180;
+    const px = cx + r2 * 0.7 * Math.cos(a);
+    const py = cy + r2 * 0.7 * Math.sin(a);
+    svg += `<text x="${px}" y="${py}" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="${p.color}" font-weight="bold">${p.name}</text>`;
+  });
+  // 中心
+  svg += `<text x="${cx}" y="${cy-5}" font-size="11" text-anchor="middle" fill="#5cb891" font-weight="600">星盘</text>`;
+  svg += `<text x="${cx}" y="${cy+10}" font-size="9" text-anchor="middle" fill="#8aa89e">2000.1.10</text>`;
+  svg += `</svg>`;
+  return svg;
+}
+</script>
+
+<!-- 模块7: 周复盘 -->
+<script>
+// ============ 周复盘 ============
+let reviewCurrentWeek = weekLabel(new Date());
+
+function renderReview() {
+  const allReviews = DB.get('reviews', {});
+  const weekKeys = Object.keys(allReviews).sort().reverse();
+  const currentData = allReviews[reviewCurrentWeek] || {};
+  const isCurrentWeek = reviewCurrentWeek === weekLabel(new Date());
+
+  // 生成本周日期范围
+  const range = weekRange(reviewCurrentWeek);
+
+  return `
+  <div class="page active">
+    <div class="page-header">
+      <div class="page-title">📝 周复盘</div>
+      <div class="page-subtitle">${range} · ${isCurrentWeek ? '本周复盘' : '历史回溯'}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📅 选择周次</div>
+      <div class="week-selector">
+        <div class="week-chip ${reviewCurrentWeek === weekLabel(new Date()) ? 'active' : ''}" onclick="reviewSelectWeek('${weekLabel(new Date())}')">本周</div>
+        ${weekKeys.map(w => `
+          <div class="week-chip ${w === reviewCurrentWeek ? 'active' : ''}" onclick="reviewSelectWeek('${w}')">${weekRange(w)}</div>
+        `).join('')}
+      </div>
+      ${weekKeys.length === 0 ? '<div style="font-size:12px;color:var(--text-light)">还没有历史复盘记录，开始你的第一周复盘吧</div>' : ''}
+    </div>
+
+    <div class="card">
+      <div class="card-title">${isCurrentWeek ? '✍️ 本周复盘' : '📖 历史复盘'} · ${range}</div>
+
+      <div class="review-field">
+        <label>✅ 完成了什么</label>
+        <textarea class="textarea" id="review_done" placeholder="记录本周完成的事项..." ${isCurrentWeek ? '' : 'disabled'}>${currentData.done || ''}</textarea>
+      </div>
+      <div class="review-field">
+        <label>⚠️ 问题&阻碍</label>
+        <textarea class="textarea" id="review_issues" placeholder="遇到的困难和阻碍..." ${isCurrentWeek ? '' : 'disabled'}>${currentData.issues || ''}</textarea>
+      </div>
+      <div class="review-field">
+        <label>🚀 下周改进</label>
+        <textarea class="textarea" id="review_improve" placeholder="下周计划改进的方向..." ${isCurrentWeek ? '' : 'disabled'}>${currentData.improve || ''}</textarea>
+      </div>
+      <div class="review-field">
+        <label>🌟 高光时刻</label>
+        <textarea class="textarea" id="review_highlight" placeholder="本周最值得纪念的瞬间..." ${isCurrentWeek ? '' : 'disabled'}>${currentData.highlight || ''}</textarea>
+      </div>
+
+      ${isCurrentWeek ? `
+      <button class="btn btn-primary" style="width:100%" onclick="reviewSave()">💾 保存本周复盘</button>
+      ` : `
+      <div style="text-align:center;font-size:12px;color:var(--text-light);padding:8px">
+        🔒 历史复盘为只读模式，不可修改
+      </div>`}
+    </div>
+  </div>`;
+}
+
+function reviewSelectWeek(week) {
+  reviewCurrentWeek = week;
+  renderPage('review');
+}
+
+function reviewSave() {
+  const data = {
+    done: document.getElementById('review_done').value.trim(),
+    issues: document.getElementById('review_issues').value.trim(),
+    improve: document.getElementById('review_improve').value.trim(),
+    highlight: document.getElementById('review_highlight').value.trim(),
+    savedAt: new Date().toISOString()
+  };
+  let reviews = DB.get('reviews', {});
+  reviews[reviewCurrentWeek] = data;
+  DB.set('reviews', reviews);
+  toast('复盘已保存 ✓');
+}
+</script>
+
+<!-- 弹窗通用函数 -->
+<script>
+function showModal(html) {
+  const overlay = document.getElementById('modalOverlay');
+  overlay.innerHTML = `<div class="modal">${html}</div>`;
+  overlay.classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+// 页面初始化钩子
+initPage = function(page) {
+  if (page === 'weight') renderWeightCalendar();
+  if (page === 'charge') chargeSwitch('philosophy', document.querySelector('.sub-tab'));
+};
+
+// PWA Service Worker 注册
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
